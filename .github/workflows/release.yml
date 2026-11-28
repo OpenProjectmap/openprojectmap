@@ -50,6 +50,13 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: node dist/cli.js check --strict --no-git
+      # Built before anything is published, so a broken package stops the release here.
+      - name: Package the VS Code extension
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          pnpm package:vscode
+          pnpm check:vsix
+          cp packages/vscode/dist/openprojectmap.vsix "$RUNNER_TEMP/openprojectmap-$version.vsix"
       - name: Is this version already on npm?
         id: published
         run: |
@@ -93,7 +100,29 @@ jobs:
           ' CHANGELOG.md > release-notes.md
           if [ ! -s release-notes.md ]; then echo "Release $version" > release-notes.md; fi
       - name: Create the GitHub Release
+        id: github-release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" --title "$TAG" --notes-file release-notes.md --verify-tag
+        run: |
+          gh release create "$TAG" --title "$TAG" --notes-file release-notes.md --verify-tag \
+            "$RUNNER_TEMP/openprojectmap-${TAG#v}.vsix"
+      # The stores come last, after the GitHub Release holds the .vsix (so a failure here blocks
+      # nothing and the file can be uploaded by hand). Each stays off until the founder's account
+      # for it is ready (D26); then set the repository variable to true.
+      - name: Publish to the VS Code Marketplace
+        if: vars.VSCODE_PUBLISH == 'true'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Trusted publishing: a short-lived credential for this workflow, no stored token.
+          pnpm exec vsce publish --oidc --skip-duplicate \
+            --packagePath "$RUNNER_TEMP/openprojectmap-${TAG#v}.vsix"
+      - name: Publish to Open VSX
+        if: ${{ !cancelled() && steps.github-release.outcome == 'success' && vars.OPENVSX_PUBLISH == 'true' }}
+        env:
+          TAG: ${{ github.ref_name }}
+          # Only for a namespace that cannot use trusted publishing yet; empty otherwise.
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          pnpm exec ovsx publish --skip-duplicate "$RUNNER_TEMP/openprojectmap-${TAG#v}.vsix"

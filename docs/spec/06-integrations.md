@@ -335,3 +335,20 @@ the editor and the MCP server. It makes no network request and has no telemetry 
 - Setting `openprojectmap.mcp.enabled` (default on) and `openprojectmap.mcp.readOnly` (default off).
 - In an editor without the MCP provider API, the rest of the extension works.
 
+### 7.7 Testing and publishing
+
+- Unit tests run the extension against a stand-in for `vscode`. `pnpm check:vsix` runs the packaged
+  files away from the repo. `.github/workflows/vscode.yml` runs the packaged extension in desktop VS
+  Code: 1.101.0 and the current version on Linux, the current version on macOS and Windows.
+- On a version tag, the release workflow packages the `.vsix` before anything is published, attaches
+  it to the GitHub Release, and then publishes it to each store whose variable is on.
+- **Marketplace** (`VSCODE_PUBLISH`): trusted publishing (`vsce publish --oidc`). The publisher
+  needs a trusted publishing policy for repository `OpenProjectmap/openprojectmap`, workflow
+  `release.yml`.
+- **Open VSX** (`OPENVSX_PUBLISH`): the namespace `openprojectmap` must exist. Creating it does not
+  make its creator the owner; ownership is claimed with a public issue in
+  `EclipseFdn/open-vsx.org`. An owner can register a trusted publisher (same repository and
+  workflow); until then the workflow uses the `OVSX_PAT` repository secret.
+- After the first publish, an install from each store is checked on Linux, macOS and Windows
+  (0.7.0 exit, D28).
+
