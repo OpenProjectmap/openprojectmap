@@ -13,6 +13,22 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+    # Major upgrades that cannot be taken yet. Each needs its own change, so remove its entry then.
+    ignore:
+      # typescript-eslint and ts-json-schema-generator do not support TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # jsdom 31 needs Node 22.22 or newer; the package supports Node 20.
+      - dependency-name: jsdom
+        update-types: ['version-update:semver-major']
+      # The types must match the oldest Node we support (20), so code cannot use newer APIs.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # ESLint 10 is a planned upgrade of its own.
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
   # The MCP server package (0.6.0-D2) has runtime dependencies, so each update is its own pull request.
   - package-ecosystem: npm
     directory: /packages/mcp
