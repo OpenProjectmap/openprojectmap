@@ -7,7 +7,7 @@ reports problems in the docs as annotations on the run.
 
 | Input | Default | What it does |
 | --- | --- | --- |
-| `version` | `0.5` | The `openprojectmap` version from npm, like `0.5` or `0.5.0` |
+| `version` | `0.6` | The `openprojectmap` version from npm, like `0.6` or `0.6.0` |
 | `config` | none | Path to `opmap.config.json`; found automatically when empty |
 | `strict` | `false` | Fail the run on warnings |
 | `out` | `.opmap` | Where to write the map |
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # full history, for git activity
-      - uses: OpenProjectmap/openprojectmap/action@v0.5.0
+      - uses: OpenProjectmap/openprojectmap/action@v0.6.0
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .opmap
@@ -72,10 +72,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npx --yes openprojectmap@0.5 check --format github
+      - run: npx --yes openprojectmap@0.6 check --format github
       - env:
           BASE_REF: ${{ github.base_ref }}
-        run: npx --yes openprojectmap@0.5 diff "origin/$BASE_REF" --format markdown >> "$GITHUB_STEP_SUMMARY"
+        run: npx --yes openprojectmap@0.6 diff "origin/$BASE_REF" --format markdown >> "$GITHUB_STEP_SUMMARY"
 ```
 
 `check --format github` turns each problem in the docs into an annotation on the changed line.

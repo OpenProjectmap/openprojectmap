@@ -11,7 +11,7 @@ pages:
   before_script:
     - apk add --no-cache git
   script:
-    - npx --yes openprojectmap@0.5 build --out public
+    - npx --yes openprojectmap@0.6 build --out public
   artifacts:
     paths:
       - public
@@ -25,8 +25,8 @@ roadmap-check:
   before_script:
     - apk add --no-cache git
   script:
-    - npx --yes openprojectmap@0.5 check --strict
+    - npx --yes openprojectmap@0.6 check --strict
     - git fetch --quiet origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    - npx --yes openprojectmap@0.5 diff "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - npx --yes openprojectmap@0.6 diff "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"

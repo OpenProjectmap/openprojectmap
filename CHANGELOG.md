@@ -6,6 +6,10 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The GitHub Action installs version 0.6 by default, and the CI, hosting and self-hosting recipes use 0.6.
+
 ## [0.6.0] - 2026-11-28
 
 ### Added
