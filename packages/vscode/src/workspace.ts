@@ -1,5 +1,6 @@
 // The projects of the open workspace, kept current (spec 06 §7.2). Everything else listens to
 // `onDidChange`, which fires when the set of projects or one of their docs changes on disk.
+import { basename } from 'node:path';
 import * as vscode from 'vscode';
 import { checkProject } from './check.js';
 import type { CheckResult } from './check.js';
@@ -67,7 +68,7 @@ export class Workspace implements vscode.Disposable {
     this.watchers = files.map((file) => {
       const uri = vscode.Uri.file(file);
       const watcher = vscode.workspace.createFileSystemWatcher(
-        new vscode.RelativePattern(vscode.Uri.joinPath(uri, '..'), uri.path.split('/').pop() ?? ''),
+        new vscode.RelativePattern(vscode.Uri.joinPath(uri, '..'), basename(file)),
       );
       watcher.onDidChange(() => this.schedule());
       watcher.onDidCreate(() => this.schedule());
