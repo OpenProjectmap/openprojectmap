@@ -125,7 +125,7 @@ export function renderMapLive(
 export function renderMap(
   data: ProjectData,
   theme?: ResolvedConfig['theme'],
-  options: { hubChild?: boolean; locale?: string } = {},
+  options: { hubChild?: boolean; locale?: string; embedded?: boolean } = {},
 ): { html: string } {
   return {
     html: renderHtml(

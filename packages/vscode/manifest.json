@@ -26,6 +26,13 @@
     }
   },
   "contributes": {
-    "commands": []
+    "commands": [
+      {
+        "command": "openprojectmap.openMap",
+        "title": "Open Map",
+        "category": "OpenProjectMap",
+        "icon": "$(project)"
+      }
+    ]
   }
 }

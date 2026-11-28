@@ -20,6 +20,46 @@ export function readData(doc: Document): ProjectData {
   return JSON.parse(el.textContent ?? '') as ProjectData;
 }
 
+/** The view the reader is on, kept for a page that its host reloads (spec 06 §7.3). */
+function viewMemory(win: Window | null, project: string) {
+  const key = `opmap-view:${project}`;
+  return {
+    restore(): void {
+      try {
+        const saved = win?.sessionStorage.getItem(key);
+        if (win && !win.location.hash && saved?.startsWith('#/'))
+          win.history.replaceState(null, '', saved);
+      } catch {
+        // storage can be unavailable; the page then opens on the Overview
+      }
+    },
+    save(): void {
+      try {
+        if (win?.location.hash) win.sessionStorage.setItem(key, win.location.hash);
+      } catch {
+        // see above
+      }
+    },
+  };
+}
+
+/**
+ * Follow the page's own `#/…` links here and keep the click from the host: VS Code's webview treats
+ * a `#` link as a scroll target and stops the navigation (spec 06 §7.3).
+ */
+function followOwnLinks(doc: Document): () => void {
+  const onClick = (e: Event): void => {
+    const link = (e.target as Element | null)?.closest?.('a[href^="#/"]');
+    const win = doc.defaultView;
+    if (!link || !win || e.defaultPrevented) return;
+    e.preventDefault();
+    e.stopPropagation();
+    win.location.hash = link.getAttribute('href') ?? '';
+  };
+  doc.addEventListener('click', onClick);
+  return () => doc.removeEventListener('click', onClick);
+}
+
 function renderView(data: ProjectData, state: State, onChange: (s: State) => void): Node {
   switch (state.view) {
     case 'versions':
@@ -200,6 +240,11 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
     void openFiles(files);
   };
 
+  const embedded = doc.querySelector('meta[name="opmap-embedded"]') !== null;
+  const view = embedded ? viewMemory(win, data.project.name) : null;
+  view?.restore();
+  const stopLinks = embedded ? followOwnLinks(doc) : () => undefined;
+
   const allTabs = tabsOf(data.tracks ?? []);
   // A hash naming a track this page does not have shows the Overview.
   const currentState = (): State => {
@@ -249,8 +294,10 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
     panel.replaceChildren(
       renderView(data, state, (s) => {
         doc.defaultView?.history.replaceState(null, '', formatHash(s));
+        view?.save();
       }),
     );
+    view?.save();
   };
 
   tabs.addEventListener('keydown', (e) => {
@@ -305,6 +352,7 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
   const stopLive = connectLive(doc);
   stopSelf = () => {
     stopLive();
+    stopLinks();
     win?.removeEventListener('dragover', onDragOver);
     win?.removeEventListener('drop', onDrop);
     win?.removeEventListener('hashchange', paint);

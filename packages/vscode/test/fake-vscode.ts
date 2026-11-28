@@ -92,6 +92,8 @@ export const state = {
   problems: new Map<string, Diagnostic[]>(),
   context: new Map<string, unknown>(),
   warnings: [] as string[],
+  panels: [] as FakePanel[],
+  commands: new Map<string, (...args: unknown[]) => unknown>(),
   saved: new EventEmitter<{ uri: Uri }>(),
 };
 
@@ -102,6 +104,8 @@ export function reset(root: string): void {
   state.problems = new Map();
   state.context = new Map();
   state.warnings = [];
+  state.panels = [];
+  state.commands = new Map();
   state.saved = new EventEmitter();
 }
 
@@ -149,7 +153,60 @@ export const workspace = {
   asRelativePath: (p: string): string => relative(state.root, p) || '.',
 };
 
+export enum ViewColumn {
+  Active = -1,
+}
+
+export class FakePanel {
+  title: string;
+  disposed = false;
+  revealed = 0;
+  writes = 0;
+  private current = '';
+  private readonly closed = new EventEmitter<void>();
+  readonly onDidDispose = this.closed.event;
+  readonly webview: { html: string };
+  constructor(
+    readonly viewType: string,
+    title: string,
+    readonly options: Record<string, unknown>,
+  ) {
+    this.title = title;
+    const setHtml = (v: string): void => {
+      this.current = v;
+      this.writes++;
+    };
+    const getHtml = (): string => this.current;
+    this.webview = {
+      get html() {
+        return getHtml();
+      },
+      set html(v: string) {
+        setHtml(v);
+      },
+    };
+  }
+  reveal(): void {
+    this.revealed++;
+  }
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.closed.fire();
+  }
+}
+
 export const window = {
+  createWebviewPanel: (
+    viewType: string,
+    title: string,
+    _column: ViewColumn,
+    options: Record<string, unknown>,
+  ): FakePanel => {
+    const panel = new FakePanel(viewType, title, options);
+    state.panels.push(panel);
+    return panel;
+  },
   activeTextEditor: undefined as { document: { uri: Uri } } | undefined,
   showWarningMessage: async (message: string): Promise<undefined> => {
     state.warnings.push(message);
@@ -159,6 +216,10 @@ export const window = {
 };
 
 export const commands = {
+  registerCommand: (id: string, run: (...args: unknown[]) => unknown): Disposable => {
+    state.commands.set(id, run);
+    return new Disposable(() => state.commands.delete(id));
+  },
   executeCommand: async (command: string, key: string, value: unknown): Promise<void> => {
     if (command === 'setContext') state.context.set(key, value);
   },

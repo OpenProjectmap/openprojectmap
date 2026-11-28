@@ -305,7 +305,9 @@ the editor and the MCP server. It makes no network request and has no telemetry 
 - Command **Open Map** shows the page that `opmap build` writes, with the same hash-based CSP. The
   extension adds no script and no source to that CSP, and the webview gets no local resource roots.
 - It rebuilds when a doc or the config is saved or changed on disk (debounced), and keeps the view
-  the reader was on. If a rebuild fails, the last good map stays and the reason is shown.
+  the reader was on.
+- The page is marked as embedded (`<meta name="opmap-embedded">`): it keeps its view in
+  sessionStorage and follows its own `#/…` links, because VS Code's webview takes over `#` links. If a rebuild fails, the last good map stays and the reason is shown.
 
 ### 7.4 Diagnostics (0.7.0-D3)
 
