@@ -10,8 +10,8 @@ the newest status line in a version goes last; windows live only on the version 
 
 **Updated:** 2026-11-28
 **Current version:** v0.7.0
-**Next step:** Build v0.7.0 (the VS Code extension), D1 to D5. Founder, before its release: create the Marketplace publisher and the Open VSX account (D25); the launch posts (0.3.0-D7) and the three-user test are still to do.
-**Why:** v0.6.1 is released: both npm packages were published by the release workflow, with provenance.
+**Next step:** Founder: set up the Marketplace publisher and Open VSX (D25), then ask for the v0.7.0 release. After the first publish: install from both stores on Windows, macOS and Linux, and the founder's own close-out in VS Code (D28). Also still open: the launch posts (0.3.0-D7) and the three-user test.
+**Why:** D1 to D5 of v0.7.0 are built and merged into `beta`; the exit needs the extension in both stores.
 **Target:** Public alpha (M2) by 2027-01-17
 **Live:** npm `openprojectmap@0.6.1` and `@openprojectmap/mcp@0.6.1` (`latest`, with provenance), the GitHub Release v0.6.1, `ghcr.io/openprojectmap/openprojectmap:0.6` and the demo at https://openprojectmap.github.io/openprojectmap/.
 
@@ -207,6 +207,7 @@ the newest status line in a version goes last; windows live only on the version 
 **Exit:** In the tidepool repo, a full session close-out done only from VS Code leaves zero warnings; the extension installs from the Marketplace and Open VSX on Windows, macOS and Linux.
 **Status 2026-11-16:** planned. Moved out of Parked in the editor and desktop re-plan.
 **Status 2026-11-28:** started ahead of the window, on the founder's word. D25 to D28 decided; spec 06 §7 written. D4 gains an Update Now command, which the exit needs.
+**Status 2026-11-28:** D1 to D5 are in `beta` (PRs #114 to #117), with the desktop test and the store publishing steps, off until the accounts exist (PR #118). The packaged extension passed in desktop VS Code on Linux (1.101.0 and 1.148.0), macOS and Windows. Exit rehearsal in code-server: a tidepool close-out through the commands ended with 0 errors and 0 warnings. Not met yet: nothing is in a store, and the founder has not done a close-out (D28).
 
 | ID | Deliverable | Status | Notes |
 | --- | --- | --- | --- |
