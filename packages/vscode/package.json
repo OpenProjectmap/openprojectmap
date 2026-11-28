@@ -1,0 +1,13 @@
+{
+  "name": "openprojectmap-vscode",
+  "version": "0.6.1",
+  "private": true,
+  "description": "VS Code extension for OpenProjectMap (the store manifest is manifest.json).",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "devDependencies": {
+    "@openprojectmap/mcp": "workspace:^",
+    "@types/vscode": "1.101.0",
+    "openprojectmap": "workspace:^"
+  }
+}

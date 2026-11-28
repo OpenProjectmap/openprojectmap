@@ -11,6 +11,7 @@ ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 CI=true
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/mcp/package.json packages/mcp/package.json
+COPY packages/vscode/package.json packages/vscode/package.json
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build && mkdir /out && npm pack --pack-destination /out
