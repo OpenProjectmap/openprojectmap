@@ -10,10 +10,10 @@ the newest status line in a version goes last; windows live only on the version 
 
 **Updated:** 2026-11-28
 **Current version:** v0.7.0
-**Next step:** Finish releasing v0.6.1: merge the release pull request with a merge commit and tag `v0.6.1` before 2026-11-30 22:30 UTC, so the new npm trusted publisher of `@openprojectmap/mcp` is used in time. v0.7.0 (the VS Code extension) has not been started.
-**Why:** v0.6.0 is released. The patch publishes both packages through the release workflow and brings the work done since the release to `main`.
+**Next step:** v0.7.0 (the VS Code extension) is next and has not been started. Founder: D23 and D24 are open with defaults; the launch posts (0.3.0-D7) and the three-user test are still to do.
+**Why:** v0.6.1 is released: both npm packages were published by the release workflow, with provenance.
 **Target:** Public alpha (M2) by 2027-01-17
-**Live:** npm `openprojectmap@0.6.0` (`latest`, with provenance), the GitHub Release v0.6.0, `ghcr.io/openprojectmap/openprojectmap:0.6` and the demo at https://openprojectmap.github.io/openprojectmap/.
+**Live:** npm `openprojectmap@0.6.1` and `@openprojectmap/mcp@0.6.1` (`latest`, with provenance), the GitHub Release v0.6.1, `ghcr.io/openprojectmap/openprojectmap:0.6` and the demo at https://openprojectmap.github.io/openprojectmap/.
 
 ## Phase 1 — Foundations
 
@@ -190,6 +190,7 @@ the newest status line in a version goes last; windows live only on the version 
 **Status 2026-11-28:** v0.6.0 released (PR #104 merged as dd4005b, tag `v0.6.0`): npm `openprojectmap@0.6.0` (`latest`, with provenance), the GitHub Release, and the image `0.6.0` and `0.6` for amd64 and arm64 with a signature. The first image build hung after pnpm crashed under arm64 emulation; a rerun succeeded, and the build stage now runs on the builder's platform. `@openprojectmap/mcp` is not on npm yet (D22).
 **Status 2026-11-28:** `@openprojectmap/mcp@0.6.0` is on npm (D22). Installed from npm with `npx` on a copy of the two-track example, it lists its 11 tools, sets a status, and `check` shows 0 errors and 0 warnings. Dependencies: #105 and #108 merged into `beta`; #106 closed.
 **Status 2026-11-28:** the founder asked for patch release v0.6.1: it is the first release that publishes `@openprojectmap/mcp` from the workflow, and it carries the 0.6 defaults for the Action and recipes, the Docker build fix and the dependency updates.
+**Status 2026-11-28:** v0.6.1 released (PR #111 merged as f44dd66, tag `v0.6.1`): `openprojectmap@0.6.1` and `@openprojectmap/mcp@0.6.1` published by `release.yml` through trusted publishing, both with provenance (the first automated publish of the MCP package); the GitHub Release; the image `0.6.1` and `0.6` for amd64 and arm64, signed with cosign 3.1.5. The image workflow finished in under two minutes. The MCP server installed from npm sets a status and `check` shows 0 errors and 0 warnings.
 
 | ID | Deliverable | Status | Notes |
 | --- | --- | --- | --- |
