@@ -271,3 +271,64 @@ parser and editor). The server's working directory is the repo root (or `--cwd`)
   re-validated, so an agent cannot leave the file in a broken format.
 - Text returned to the agent is data; the tool descriptions say so, to limit prompt injection from
   doc content.
+
+## 7. VS Code extension (v0.7, `packages/vscode`)
+
+The extension is a second front end on the same code as the CLI: it bundles the core, the renderer,
+the editor and the MCP server. It makes no network request and has no telemetry (AGENTS.md §4).
+
+### 7.1 Identity and package (D25, D26)
+
+- Store id `openprojectmap.openprojectmap` (publisher `openprojectmap`, name `openprojectmap`),
+  display name "OpenProjectMap", licence AGPL-3.0-only.
+- A store name cannot be scoped, and `openprojectmap` is already the CLI package in this workspace,
+  so the workspace folder is the private package `openprojectmap-vscode`. The build writes the
+  store manifest (with the store name) into a staging folder, and the `.vsix` is packed from it.
+- The version equals the CLI's version; one tag releases everything. The release workflow
+  publishes to a store only when that store's repository variable is on
+  (`VSCODE_PUBLISH`, `OPENVSX_PUBLISH`).
+- Minimum VS Code: 1.101, the first with MCP server definition providers.
+- Third-party code bundled into the extension ships with its licence notices.
+
+### 7.2 Activation and projects (0.7.0-D1)
+
+- Activates when the workspace contains an `opmap.config.json` (`node_modules` is ignored). Each
+  such folder is a project. With more than one, a command asks which, preferring the project that
+  holds the active editor.
+- Config, docs and path containment work as in the CLI (spec 07 §3).
+- **Workspace trust:** in an untrusted workspace the map, the diagnostics and the edit commands
+  work, but git is not run (a repository's git settings can start programs) and the MCP server is
+  not registered.
+
+### 7.3 Map panel (0.7.0-D2)
+
+- Command **Open Map** shows the page that `opmap build` writes, with the same hash-based CSP. The
+  extension adds no script and no source to that CSP, and the webview gets no local resource roots.
+- It rebuilds when a doc or the config is saved or changed on disk (debounced), and keeps the view
+  the reader was on. If a rebuild fails, the last good map stays and the reason is shown.
+
+### 7.4 Diagnostics (0.7.0-D3)
+
+- `check` results appear in the Problems panel on the file and line, with the diagnostic code, and
+  the fix hint after the message. Severities map to Error, Warning and Information.
+- They refresh when the docs or the config change on disk and cover every project. They describe the
+  saved files, not unsaved editor text.
+
+### 7.5 Commands (0.7.0-D4)
+
+**Set Status**, **Add Deliverable**, **Add Status Line**, **Record Decision** and **Update Now**.
+(The fifth is needed for a close-out without hand edits: AGENTS.md §7.)
+
+- Each goes through the source-preserving editor (spec 04 §5), the same operations the CLI and the
+  MCP server use.
+- Before anything is written, a diff of the file is shown and the user confirms. If the file changed
+  between the preview and the confirmation, nothing is written.
+- A doc with unsaved changes must be saved first.
+
+### 7.6 Agent bridge (0.7.0-D5, D27)
+
+- The extension registers one stdio MCP server per project (the 0.6.0-D2 server, bundled, run with
+  the editor's own Node), so agents in VS Code get the same tools. Nothing is downloaded.
+- Setting `openprojectmap.mcp.enabled` (default on) and `openprojectmap.mcp.readOnly` (default off).
+- In an editor without the MCP provider API, the rest of the extension works.
+

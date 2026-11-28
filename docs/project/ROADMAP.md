@@ -10,7 +10,7 @@ the newest status line in a version goes last; windows live only on the version 
 
 **Updated:** 2026-11-28
 **Current version:** v0.7.0
-**Next step:** v0.7.0 (the VS Code extension) is next and has not been started. Founder: D23 and D24 are open with defaults; the launch posts (0.3.0-D7) and the three-user test are still to do.
+**Next step:** Build v0.7.0 (the VS Code extension), D1 to D5. Founder, before its release: create the Marketplace publisher and the Open VSX account (D25); the launch posts (0.3.0-D7) and the three-user test are still to do.
 **Why:** v0.6.1 is released: both npm packages were published by the release workflow, with provenance.
 **Target:** Public alpha (M2) by 2027-01-17
 **Live:** npm `openprojectmap@0.6.1` and `@openprojectmap/mcp@0.6.1` (`latest`, with provenance), the GitHub Release v0.6.1, `ghcr.io/openprojectmap/openprojectmap:0.6` and the demo at https://openprojectmap.github.io/openprojectmap/.
@@ -206,13 +206,14 @@ the newest status line in a version goes last; windows live only on the version 
 **Goal:** A developer sees the map, the format problems and the next step without leaving VS Code, and edits statuses through commands instead of by hand.
 **Exit:** In the tidepool repo, a full session close-out done only from VS Code leaves zero warnings; the extension installs from the Marketplace and Open VSX on Windows, macOS and Linux.
 **Status 2026-11-16:** planned. Moved out of Parked in the editor and desktop re-plan.
+**Status 2026-11-28:** started ahead of the window, on the founder's word. D25 to D28 decided; spec 06 §7 written. D4 gains an Update Now command, which the exit needs.
 
 | ID | Deliverable | Status | Notes |
 | --- | --- | --- | --- |
-| 0.7.0-D1 | **Extension package** `@openprojectmap/vscode` (separate package, D17): activates when `opmap.config.json` exists; bundles the core; no network requests | todo | D17 |
+| 0.7.0-D1 | **Extension package** `openprojectmap.openprojectmap` in `packages/vscode` (separate package, D17; D25): activates when `opmap.config.json` exists; bundles the core; no network requests | doing | D17, D25, D26, spec 06 §7 |
 | 0.7.0-D2 | **Map panel**: webview showing the v0.2 renderer under its CSP; refreshes on save | todo | spec 05 |
 | 0.7.0-D3 | **Diagnostics**: `check` results in the Problems panel with file, line and the fix hint | todo | spec 02 §9 |
-| 0.7.0-D4 | **Commands**: set status, add deliverable, add status line, record a decision, all through the 0.4.0-D2 editor with a diff preview | todo | spec 04 §5 |
+| 0.7.0-D4 | **Commands**: set status, add deliverable, add status line, record a decision, update the Now block, all through the 0.4.0-D2 editor with a diff preview | todo | spec 04 §5 |
 | 0.7.0-D5 | **Agent bridge**: registers the MCP server (0.6.0-D2) so agents in VS Code use the same tools | todo | spec 06 §6 |
 
 ### v0.8.0 — Desktop app
