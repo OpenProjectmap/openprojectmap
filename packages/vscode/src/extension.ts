@@ -2,6 +2,7 @@
 import * as vscode from 'vscode';
 import { registerCommands } from './commands.js';
 import { registerDiagnostics } from './diagnostics.js';
+import { registerMcp } from './mcp.js';
 import { MapPanels } from './panel.js';
 import { Previews } from './review.js';
 import { Workspace } from './workspace.js';
@@ -15,6 +16,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     previews,
     registerCommands(workspace, previews),
     registerDiagnostics(workspace),
+    registerMcp(workspace, context.extensionPath),
     panels,
     vscode.commands.registerCommand('openprojectmap.openMap', () => panels.show()),
   );

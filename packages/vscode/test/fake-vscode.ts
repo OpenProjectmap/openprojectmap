@@ -100,6 +100,9 @@ export const state = {
   problems: new Map<string, Diagnostic[]>(),
   context: new Map<string, unknown>(),
   warnings: [] as string[],
+  mcp: new Map<string, McpProvider>(),
+  settings: new Map<string, unknown>(),
+  configured: new EventEmitter<{ affectsConfiguration(s: string): boolean }>(),
   info: [] as string[],
   errors: [] as string[],
   answers: [] as Answer[],
@@ -118,6 +121,9 @@ export function reset(root: string): void {
   state.problems = new Map();
   state.context = new Map();
   state.warnings = [];
+  state.mcp = new Map();
+  state.settings = new Map();
+  state.configured = new EventEmitter();
   state.info = [];
   state.errors = [];
   state.answers = [];
@@ -181,6 +187,12 @@ export const workspace = {
     };
   },
   onDidChangeWorkspaceFolders: never,
+  getConfiguration: (section: string) => ({
+    get: <T>(key: string, fallback: T): T =>
+      (state.settings.get(`${section}.${key}`) as T | undefined) ?? fallback,
+  }),
+  onDidChangeConfiguration: (l: Listener<{ affectsConfiguration(s: string): boolean }>) =>
+    state.configured.event(l),
   onDidSaveTextDocument: (l: Listener<{ uri: Uri }>) => state.saved.event(l),
   onDidGrantWorkspaceTrust: never,
   asRelativePath: (p: string): string => relative(state.root, p) || '.',
@@ -287,6 +299,29 @@ export interface Answer {
   pick?: (items: any[], options: PickOptions) => unknown; // eslint-disable-line @typescript-eslint/no-explicit-any
   input?: (options: InputOptions) => string | undefined;
 }
+
+export class McpStdioServerDefinition {
+  cwd?: Uri;
+  constructor(
+    readonly label: string,
+    readonly command: string,
+    readonly args: string[],
+    readonly env: Record<string, string>,
+    readonly version: string,
+  ) {}
+}
+
+export interface McpProvider {
+  onDidChangeMcpServerDefinitions: (l: () => void) => Disposable;
+  provideMcpServerDefinitions: () => McpStdioServerDefinition[];
+}
+
+export const lm = {
+  registerMcpServerDefinitionProvider: (id: string, provider: McpProvider): Disposable => {
+    state.mcp.set(id, provider);
+    return new Disposable(() => state.mcp.delete(id));
+  },
+};
 
 export const commands = {
   registerCommand: (id: string, run: (...args: unknown[]) => unknown): Disposable => {

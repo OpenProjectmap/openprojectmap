@@ -20,6 +20,9 @@ arguments are `-y @openprojectmap/mcp`. Run it from your project folder, or add 
 Add `--read-only` if you only want the agent to read the plan: the tools that write are then not
 offered at all.
 
+In VS Code, the OpenProjectMap extension (not in the stores yet) includes the server and offers it
+to the editor's agents for you.
+
 ## The tools
 
 | Tool | What it does | Writes |

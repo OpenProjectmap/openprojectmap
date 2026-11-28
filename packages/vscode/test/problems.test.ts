@@ -11,7 +11,7 @@ import { DiagnosticSeverity, reset, state } from './fake-vscode.js';
 
 let root: string;
 const subscriptions: { dispose(): void }[] = [];
-const start = () => activate({ subscriptions } as never);
+const start = () => activate({ subscriptions, extensionPath: '/ext' } as never);
 
 beforeEach(() => {
   root = realpathSync(mkdtempSync(join(tmpdir(), 'opmap-vsc-')));
