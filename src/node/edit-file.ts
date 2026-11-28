@@ -31,6 +31,17 @@ export interface EditRequest {
   /** Returns a message when the edited project does not hold the intended value. */
   expect?: (after: ProjectData) => string | null;
   dryRun?: boolean;
+  /** Refuse the edit unless the file still reads exactly this (a previewed change). */
+  expectSource?: string | undefined;
+  /** Called with the file and both texts once an edit has passed every check, before any write. */
+  onEdit?: ((edit: EditTexts) => void) | undefined;
+}
+
+export interface EditTexts {
+  /** The absolute path of the edited file. */
+  file: string;
+  before: string;
+  after: string;
 }
 
 export interface EditResult {
@@ -93,6 +104,8 @@ export function applyEdit(req: EditRequest): EditResult {
         ? config.docs.roadmap
         : config.docs.decisions;
   if (!source || !abs) throw new EditError(`The ${req.file} file is not set up for this project`);
+  if (req.expectSource !== undefined && source.text !== req.expectSource)
+    throw new EditError(`${source.path} changed since the preview, so nothing was changed`);
   const { now, today } = resolveNow(req.now, 'utc');
 
   const before = parse(config, sources, now, today);
@@ -123,6 +136,7 @@ export function applyEdit(req: EditRequest): EditResult {
     );
 
   const diff = unifiedDiff(source.path, source.text, text);
+  req.onEdit?.({ file: abs, before: source.text, after: text });
   if (req.dryRun !== true) writeAtomic(abs, text);
   return { changed: true, path: source.path, diff, after };
 }

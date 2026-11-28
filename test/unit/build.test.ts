@@ -96,6 +96,7 @@ describe('public API', () => {
       'buildProject',
       'checkProposal',
       'loadConfig',
+      'opAddDeliverable',
       'opDecide',
       'opLog',
       'opSetStatus',

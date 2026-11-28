@@ -11,7 +11,9 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A VS Code extension (not yet in the stores): **Open Map** shows the project map in a panel that
   follows your edits and keeps your view; `opmap check` results in the Problems panel, on
   their file and line, with how to fix them. It starts for any folder with an `opmap.config.json`,
-  makes no network request, and does not run git in an untrusted workspace.
+  makes no network request, and does not run git in an untrusted workspace. Commands set a status,
+  add a deliverable or a status line, record a decision and update the Now block; each shows the
+  change as a diff and writes only after you confirm.
 
 ## [0.6.1] - 2026-11-28
 

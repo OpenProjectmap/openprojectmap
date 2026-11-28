@@ -5,9 +5,10 @@ import { resolveNow } from './build.js';
 import { loadConfig } from './config.js';
 import type { ResolvedConfig } from './config.js';
 import { applyEdit } from './edit-file.js';
-import type { DocFile, EditResult } from './edit-file.js';
+import type { DocFile, EditRequest, EditResult } from './edit-file.js';
 import {
   EditError,
+  addDeliverable,
   appendStatusLine,
   findRowById,
   findVersions,
@@ -26,6 +27,9 @@ export interface OpContext {
   /** A date or timestamp; default the real time. */
   now?: string | undefined;
   dryRun?: boolean | undefined;
+  /** See EditRequest: apply only to this exact text. */
+  expectSource?: string | undefined;
+  onEdit?: EditRequest['onEdit'];
 }
 
 const loadFor = (ctx: OpContext): ResolvedConfig =>
@@ -41,6 +45,8 @@ const base = (ctx: OpContext) => ({
   ...(ctx.env ? { env: ctx.env } : {}),
   now: ctx.now,
   dryRun: ctx.dryRun === true,
+  expectSource: ctx.expectSource,
+  onEdit: ctx.onEdit,
 });
 
 export const todayFor = (ctx: OpContext): string => todayOf(resolveNow(ctx.now, 'utc').now);
@@ -107,6 +113,42 @@ export function opSetStatus(ctx: OpContext, input: SetStatusInput): EditResult {
         ? null
         : `${id} is not ${status}`,
   });
+}
+
+export interface AddDeliverableInput {
+  /** A roadmap version, `v0.6.0` or `0.6.0`. */
+  version: string;
+  title: string;
+  /** Default `todo`. */
+  status?: Status | undefined;
+  notes?: string | undefined;
+}
+
+/** Appends a deliverable row to a roadmap version, with the next free ID. */
+export function opAddDeliverable(
+  ctx: OpContext,
+  input: AddDeliverableInput,
+): { result: EditResult; id: string } {
+  const status = input.status ?? 'todo';
+  let id = '';
+  const result = applyEdit({
+    ...base(ctx),
+    file: 'roadmap',
+    transform: (t) => {
+      const added = addDeliverable(t, input.version, {
+        title: input.title,
+        status,
+        notes: input.notes,
+      });
+      id = added.id;
+      return added.text;
+    },
+    expect: (d) =>
+      d.versions.flatMap((v) => v.deliverables).some((x) => x.id === id && x.status === status)
+        ? null
+        : `${id} was not added`,
+  });
+  return { result, id };
 }
 
 export interface LogInput {

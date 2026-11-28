@@ -4,8 +4,8 @@ import { resolve } from 'node:path';
 import { resolveNow } from '../node/build.js';
 import { applyEdit } from '../node/edit-file.js';
 import type { EditResult } from '../node/edit-file.js';
-import { EditError, addDeliverable, addVersion, knownStatus } from '../node/editor.js';
-import { opDecide, opLog, opSetStatus, opUpdateNow } from '../node/ops.js';
+import { EditError, addVersion, knownStatus } from '../node/editor.js';
+import { opAddDeliverable, opDecide, opLog, opSetStatus, opUpdateNow } from '../node/ops.js';
 import { todayOf } from '../node/init.js';
 import { UsageError } from './errors.js';
 import type { Io } from './index.js';
@@ -93,23 +93,9 @@ export function runAuthoring(
         const status = values.status === undefined ? 'todo' : knownStatus(values.status);
         if (status === null)
           throw new UsageError(`"${values.status}" is not a status: use ${STATUS_WORDS}`);
-        let id = '';
-        result = applyEdit({
-          ...base,
-          file: 'roadmap',
-          transform: (t) => {
-            const r = addDeliverable(t, version, { title, status, notes: values.notes });
-            id = r.id;
-            return r.text;
-          },
-          expect: (d) =>
-            d.versions
-              .flatMap((v) => v.deliverables)
-              .some((x) => x.id === id && x.status === status)
-              ? null
-              : `${id} was not added`,
-        });
-        summary = `added ${id}`;
+        const added = opAddDeliverable(base, { version, title, status, notes: values.notes });
+        result = added.result;
+        summary = `added ${added.id}`;
         break;
       }
       case 'new-version': {
