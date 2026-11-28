@@ -9,9 +9,9 @@ the newest status line in a version goes last; windows live only on the version 
 ## Now
 
 **Updated:** 2026-11-28
-**Current version:** v0.6.0
-**Next step:** Release v0.6.0, once the founder says so: release prep, then the pull request from `beta` to `main` and the tag. Founder: D21 (refresh interval) is needed by 2026-11-30; D22 (the npm organisation) blocks publishing `@openprojectmap/mcp`.
-**Why:** All five v0.6.0 deliverables are done on `beta` and both exit checks pass: a live Claude Code session did a close-out with only the MCP tools, and the two-track example renders both tracks.
+**Current version:** v0.7.0
+**Next step:** Finish releasing v0.6.0: merge the release pull request with a merge commit and tag `v0.6.0`, then point the Action default and the CI recipes at 0.6. Founder: D22, to publish `@openprojectmap/mcp`. v0.7.0 (the VS Code extension) has not been started.
+**Why:** All five v0.6.0 deliverables are done and both exit checks pass.
 **Target:** Public alpha (M2) by 2027-01-17
 **Live:** npm `openprojectmap@0.5.0` (`latest`, with provenance), the GitHub Release v0.5.0, `ghcr.io/openprojectmap/openprojectmap:0.5` and the demo at https://openprojectmap.github.io/openprojectmap/.
 
@@ -186,6 +186,7 @@ the newest status line in a version goes last; windows live only on the version 
 **Status 2026-11-22:** 0.6.0-D5 (feature intake) done: all five deliverables are built; what is left is the exit checks (Claude Code doing a close-out with only the MCP tools, a two-track project) and the release.
 **Status 2026-11-22:** security review of the new surface (spec 07 §8): the editor now refuses Now field names with markup and references with parentheses or `|` (an agent could have injected a heading through a field name), `check --file` reads only markdown, and the proposal and import writes refuse a link that leads out of the repo; each has a regression test. Real-browser tests (31) cover tracks, the right-to-left page and the accented locale, with axe in both themes.
 **Status 2026-11-28:** both exit checks pass. Close-out: Claude Code 2.1.332 (headless, no built-in tools, only this repo's MCP server built from `beta`, on a copy of `examples/two-tracks`) set two statuses (roadmap and track), recorded decision D1, added two status lines, updated the Now block and ran `check`; no tool call failed or was denied, and `check --strict` run separately on the result shows 0 errors and 0 warnings. Two tracks: the example renders both, in unit and real-browser tests.
+**Status 2026-11-28:** the founder approved the release and decided D21 (120 seconds), which ships in 0.6.0. Release prep: both packages at 0.6.0, dated changelog, README brought up to date. The Action default and the recipes that pin 0.5 move to 0.6 after the npm publish, because CI installs the pinned version from npm.
 
 | ID | Deliverable | Status | Notes |
 | --- | --- | --- | --- |

@@ -167,7 +167,7 @@ ENV NODE_ENV=production OPMAP_REPOS_DIR=/data/repos
 EXPOSE 4173
 HEALTHCHECK --interval=30s --timeout=3s --start-period=120s CMD wget -qO- http://127.0.0.1:4173/healthz || exit 1
 ENTRYPOINT ["/sbin/tini", "--", "opmap"]
-CMD ["serve", "--hub", "/config/opmap.hub.json", "--host", "0.0.0.0", "--pull-interval", "300"]
+CMD ["serve", "--hub", "/config/opmap.hub.json", "--host", "0.0.0.0", "--pull-interval", "120"]
 ```
 
 `opmap serve --hub <file>` builds the hub once before it listens (so the first start waits for the first

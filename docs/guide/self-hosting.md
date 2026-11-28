@@ -49,8 +49,9 @@ Edit `opmap.hub.json`. Each project is one line:
   one use the `git@` form (next step).
 - `branch` is the branch that holds your current roadmap, usually `main`.
 
-The page rebuilds itself every five minutes (it fetches each repository first), so a roadmap you
-push shows up on the page within about five minutes.
+The page rebuilds itself every two minutes (it fetches each repository first), so a roadmap you
+push shows up on the page within a few minutes. To change how often, set `--pull-interval` (in
+seconds) in the container's command.
 
 ## 3. Let the server read your private repositories
 

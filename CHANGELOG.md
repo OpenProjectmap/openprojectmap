@@ -6,6 +6,8 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-28
+
 ### Added
 
 - Tracks: extra roadmap files (for example a business plan) with their own ID pattern. Each track
@@ -17,17 +19,18 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   write tools out. `set-status` and `log` on the CLI now also work on track files.
 - The CLI package exports the editing operations and read-only queries for other packages.
 - `opmap import github` and `opmap import csv <file>` write a draft roadmap (`ROADMAP.import.md`) from GitHub milestones and issues (through the GitHub CLI, never a token) or from a CSV export of another tool. The roadmap itself is never edited, and imported text is cleaned to plain single lines.
-
 - Interface language: the map's text is in a catalogue (`src/render/client/i18n/en.ts`); the config option `locale` sets the page language, right-to-left languages mirror the layout, dates and month names follow the language, and a translation is one file of keys (see `docs/guide/translating.md`). English is the only translation in the box; `en-XA` and `ar-XB` are test locales. `opmap doctor` says when a language has no interface translation.
-
 - Feature intake: `opmap propose "<idea>"` says which versions an idea could go in (with the next free deliverable ID), what it touches, and what to settle first; `opmap propose --check <row|file>` checks a drafted row (free ID, version not shipped, not a repeat of a Parked item). The MCP server has `propose`, `check_proposal` and `save_proposal` (drafts go to `proposals/` and never edit the roadmap).
 
 ### Changed
 
+- `serve --hub` and the Docker image now rebuild every 120 seconds instead of 300, so a push shows up well within five minutes. Set `--pull-interval` to choose another value.
+- The names of Now block fields (`opmap now --fact`) must be plain words, and a reference (`--ref`) cannot contain parentheses or `|`.
 - The self-hosting guide shows how to verify the signed image with `cosign verify`.
 
 ### Fixed
 
+- A field name with a line break or markdown in it could add headings to the roadmap through `opmap now --fact`. It is now refused.
 - A date property test that failed on some random seeds (the day after 9999-12-31 does not fit a four-digit year) no longer does.
 
 ## [0.5.0] - 2026-11-19
