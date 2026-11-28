@@ -213,7 +213,7 @@ the newest status line in a version goes last; windows live only on the version 
 | 0.7.0-D1 | **Extension package** `openprojectmap.openprojectmap` in `packages/vscode` (separate package, D17; D25): activates when `opmap.config.json` exists; bundles the core; no network requests | done | D17, D25, D26, spec 06 §7. PR #114: `packages/vscode`, installed in code-server (VS Code 1.132) |
 | 0.7.0-D2 | **Map panel**: webview showing the v0.2 renderer under its CSP; refreshes on save | done | spec 05. PR #115: same CSP, keeps the view on refresh; links and refresh checked in code-server |
 | 0.7.0-D3 | **Diagnostics**: `check` results in the Problems panel with file, line and the fix hint | done | spec 02 §9. PR #114: on file and line, with the fix hint; follows changes on disk |
-| 0.7.0-D4 | **Commands**: set status, add deliverable, add status line, record a decision, update the Now block, all through the 0.4.0-D2 editor with a diff preview | todo | spec 04 §5 |
+| 0.7.0-D4 | **Commands**: set status, add deliverable, add status line, record a decision, update the Now block, all through the 0.4.0-D2 editor with a diff preview | done | spec 04 §5. PR #116: five commands, nothing written without a confirmed diff; a tidepool close-out in code-server ended with 0 warnings |
 | 0.7.0-D5 | **Agent bridge**: registers the MCP server (0.6.0-D2) so agents in VS Code use the same tools | todo | spec 06 §6 |
 
 ### v0.8.0 — Desktop app
