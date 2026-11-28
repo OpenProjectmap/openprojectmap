@@ -15,7 +15,8 @@ export interface Project {
 
 /** One project per config file, the outermost first, then by path. */
 export function projectsFrom(configPaths: readonly string[]): Project[] {
-  const depth = (p: string): number => p.split(sep).length;
+  // Either separator: Windows paths can hold both.
+  const depth = (p: string): number => p.split(/[\\/]/).length;
   return [...new Set(configPaths)]
     .sort((a, b) => depth(a) - depth(b) || a.localeCompare(b))
     .slice(0, MAX_PROJECTS)

@@ -1,0 +1,48 @@
+name: VS Code extension
+# The packaged extension in a real desktop VS Code (spec 06 §7.7): its minimum version and the
+# current one. Not part of `CI result`; check it before a release.
+on:
+  pull_request:
+    paths:
+      - 'packages/vscode/**'
+      - 'packages/mcp/src/**'
+      - 'src/**'
+      - 'scripts/build-vscode.mjs'
+      - '.github/workflows/vscode.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vscode-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  desktop:
+    name: desktop (${{ matrix.os }}, VS Code ${{ matrix.vscode }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, vscode: '1.101.0' }
+          - { os: ubuntu-latest, vscode: stable }
+          - { os: macos-latest, vscode: stable }
+          - { os: windows-latest, vscode: stable }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm package:vscode
+      - name: Test in VS Code (with a virtual display)
+        if: runner.os == 'Linux'
+        env:
+          VSCODE_TEST_VERSION: ${{ matrix.vscode }}
+        run: xvfb-run -a pnpm test:vscode
+      - name: Test in VS Code
+        if: runner.os != 'Linux'
+        env:
+          VSCODE_TEST_VERSION: ${{ matrix.vscode }}
+        run: pnpm test:vscode
