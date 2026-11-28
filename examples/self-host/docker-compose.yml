@@ -2,7 +2,7 @@
 # Copy this folder to your server, edit the three files marked EDIT, then: docker compose up -d
 services:
   opmap:
-    image: ghcr.io/openprojectmap/openprojectmap:0.5
+    image: ghcr.io/openprojectmap/openprojectmap:0.6
     restart: unless-stopped
     volumes:
       - ./opmap.hub.json:/config/opmap.hub.json:ro

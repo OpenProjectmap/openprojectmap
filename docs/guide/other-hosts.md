@@ -7,7 +7,7 @@ Pages and Vercel.
 Every one of them does the same thing: run one command that writes a folder, then serve that folder.
 
 ```
-npx --yes openprojectmap@0.5 build --out public
+npx --yes openprojectmap@0.6 build --out public
 ```
 
 ## Read this first: who can open the page?
@@ -43,7 +43,7 @@ Cloudflare Pages needs no file. When you create the project from your repository
 
 | Setting | Value |
 | --- | --- |
-| Build command | `npx --yes openprojectmap@0.5 build --out public` |
+| Build command | `npx --yes openprojectmap@0.6 build --out public` |
 | Build output directory | `public` |
 | Environment variable | `NODE_VERSION` = `22` |
 
@@ -57,6 +57,6 @@ runs the command above and serves `public`.
 
 ## If a build fails
 
-Run the same command on your computer first (`npx --yes openprojectmap@0.5 build --out public`) and
+Run the same command on your computer first (`npx --yes openprojectmap@0.6 build --out public`) and
 read what it says. The most common causes are a roadmap that is not at the path in `opmap.config.json`
 (run `npx openprojectmap doctor`) and an old Node version on the host: use Node 22.

@@ -4,7 +4,7 @@
 # plan. If you are not sure, treat the site as public.
 
 [build]
-  command = "npx --yes openprojectmap@0.5 build --out public"
+  command = "npx --yes openprojectmap@0.6 build --out public"
   publish = "public"
 
 [build.environment]

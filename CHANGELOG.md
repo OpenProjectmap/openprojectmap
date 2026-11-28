@@ -6,6 +6,18 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-11-28
+
+### Changed
+
+- The GitHub Action installs version 0.6 by default, and the CI, hosting and self-hosting recipes use 0.6.
+- `@openprojectmap/mcp` is now published by the release workflow, with npm provenance.
+- The Docker image is signed with cosign 3.1.5.
+
+### Fixed
+
+- Building the multi-arch Docker image no longer installs dependencies under arm64 emulation, which could crash and hang the build.
+
 ## [0.6.0] - 2026-11-28
 
 ### Added
