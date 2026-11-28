@@ -10,8 +10,8 @@ the newest status line in a version goes last; windows live only on the version 
 
 **Updated:** 2026-11-28
 **Current version:** v0.7.0
-**Next step:** Founder: D22, to create the npm organisation, publish `@openprojectmap/mcp@0.6.0` by hand and link its trusted publisher (`MCP_PUBLISH` is already `true`, so do it before the next release). v0.7.0 (the VS Code extension) has not been started.
-**Why:** v0.6.0 is released: npm, the GitHub Release and the signed image are published.
+**Next step:** v0.7.0 (the VS Code extension) is next and has not been started. Founder: D23 and D24 are open with defaults; the launch posts (0.3.0-D7) and the three-user test are still to do.
+**Why:** v0.6.0 is released, and `@openprojectmap/mcp@0.6.0` is on npm.
 **Target:** Public alpha (M2) by 2027-01-17
 **Live:** npm `openprojectmap@0.6.0` (`latest`, with provenance), the GitHub Release v0.6.0, `ghcr.io/openprojectmap/openprojectmap:0.6` and the demo at https://openprojectmap.github.io/openprojectmap/.
 
@@ -188,6 +188,7 @@ the newest status line in a version goes last; windows live only on the version 
 **Status 2026-11-28:** both exit checks pass. Close-out: Claude Code 2.1.332 (headless, no built-in tools, only this repo's MCP server built from `beta`, on a copy of `examples/two-tracks`) set two statuses (roadmap and track), recorded decision D1, added two status lines, updated the Now block and ran `check`; no tool call failed or was denied, and `check --strict` run separately on the result shows 0 errors and 0 warnings. Two tracks: the example renders both, in unit and real-browser tests.
 **Status 2026-11-28:** the founder approved the release and decided D21 (120 seconds), which ships in 0.6.0. Release prep: both packages at 0.6.0, dated changelog, README brought up to date. The Action default and the recipes that pin 0.5 move to 0.6 after the npm publish, because CI installs the pinned version from npm.
 **Status 2026-11-28:** v0.6.0 released (PR #104 merged as dd4005b, tag `v0.6.0`): npm `openprojectmap@0.6.0` (`latest`, with provenance), the GitHub Release, and the image `0.6.0` and `0.6` for amd64 and arm64 with a signature. The first image build hung after pnpm crashed under arm64 emulation; a rerun succeeded, and the build stage now runs on the builder's platform. `@openprojectmap/mcp` is not on npm yet (D22).
+**Status 2026-11-28:** `@openprojectmap/mcp@0.6.0` is on npm (D22). Installed from npm with `npx` on a copy of the two-track example, it lists its 11 tools, sets a status, and `check` shows 0 errors and 0 warnings. Dependencies: #105 and #108 merged into `beta`; #106 closed.
 
 | ID | Deliverable | Status | Notes |
 | --- | --- | --- | --- |
