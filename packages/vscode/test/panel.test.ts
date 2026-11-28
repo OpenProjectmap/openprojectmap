@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 const openMap = async () => {
-  await activate({ subscriptions } as never);
+  await activate({ subscriptions, extensionPath: '/ext' } as never);
   await state.commands.get('openprojectmap.openMap')?.();
 };
 const saveAndSettle = async (text: string) => {

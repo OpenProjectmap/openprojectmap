@@ -16,7 +16,7 @@ beforeEach(async () => {
   root = realpathSync(mkdtempSync(join(tmpdir(), 'opmap-vsc-')));
   cpSync('examples/tidepool', join(root, 'tidepool'), { recursive: true });
   reset(root);
-  await activate({ subscriptions } as never);
+  await activate({ subscriptions, extensionPath: '/ext' } as never);
 });
 afterEach(() => {
   subscriptions.splice(0).forEach((s) => s.dispose());

@@ -67,6 +67,9 @@ openprojectmap/
 │  │  ├─ output.ts           # text/json/github formatters, colour (NO_COLOR aware)
 │  │  └─ commands/ init.ts build.ts check.ts serve.ts set-status.ts … doctor.ts
 │  └─ index.ts               # public programmatic API
+├─ packages/
+│  ├─ mcp/                   # @openprojectmap/mcp: the MCP server (spec 06 §6)
+│  └─ vscode/                # the VS Code extension (spec 06 §7); the store manifest is manifest.json
 ├─ scripts/
 │  ├─ build.mjs              # esbuild: client → string, then CLI + API bundles
 │  └─ gen-schema.mjs         # types → schema/*.json (v0.4)

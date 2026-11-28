@@ -61,7 +61,8 @@
     "pretest": "pnpm assets",
     "pretest:coverage": "pnpm assets",
     "build:vscode": "pnpm assets && node scripts/build-vscode.mjs",
-    "package:vscode": "pnpm build:vscode && cd packages/vscode/dist/extension && vsce package --no-dependencies --out ../openprojectmap.vsix"
+    "package:vscode": "pnpm build:vscode && cd packages/vscode/dist/extension && vsce package --no-dependencies --out ../openprojectmap.vsix",
+    "check:vsix": "node scripts/check-vsix.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
