@@ -323,7 +323,8 @@ the editor and the MCP server. It makes no network request and has no telemetry 
 
 - Each goes through the source-preserving editor (spec 04 §5), the same operations the CLI and the
   MCP server use.
-- Before anything is written, a diff of the file is shown and the user confirms. If the file changed
+- Before anything is written, a diff of the file is shown and the user confirms from a list at the
+  top (a modal dialog would cover the diff). If the file changed
   between the preview and the confirmation, nothing is written.
 - A doc with unsaved changes must be saved first.
 

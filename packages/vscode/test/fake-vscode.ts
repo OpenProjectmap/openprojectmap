@@ -30,10 +30,18 @@ export class EventEmitter<T> {
 }
 
 export class Uri {
-  readonly scheme = 'file';
-  private constructor(readonly fsPath: string) {}
+  private constructor(
+    readonly fsPath: string,
+    readonly scheme = 'file',
+  ) {}
   get path(): string {
     return this.fsPath;
+  }
+  static from(parts: { scheme: string; path: string }): Uri {
+    return new Uri(parts.path, parts.scheme);
+  }
+  toString(): string {
+    return `${this.scheme}:${this.fsPath}`;
   }
   static file(path: string): Uri {
     return new Uri(path);
@@ -92,6 +100,12 @@ export const state = {
   problems: new Map<string, Diagnostic[]>(),
   context: new Map<string, unknown>(),
   warnings: [] as string[],
+  info: [] as string[],
+  errors: [] as string[],
+  answers: [] as Answer[],
+  tabs: [] as { input: unknown }[],
+  diffs: [] as { title: string; before: string; after: string }[],
+  provider: undefined as Provider | undefined,
   panels: [] as FakePanel[],
   commands: new Map<string, (...args: unknown[]) => unknown>(),
   saved: new EventEmitter<{ uri: Uri }>(),
@@ -104,6 +118,12 @@ export function reset(root: string): void {
   state.problems = new Map();
   state.context = new Map();
   state.warnings = [];
+  state.info = [];
+  state.errors = [];
+  state.answers = [];
+  state.tabs = [];
+  state.diffs = [];
+  workspace.textDocuments.length = 0;
   state.panels = [];
   state.commands = new Map();
   state.saved = new EventEmitter();
@@ -118,6 +138,15 @@ const walk = (dir: string): string[] =>
       : [join(dir, e.name)],
   );
 
+export class TabInputTextDiff {
+  constructor(
+    readonly original: Uri,
+    readonly modified: Uri,
+  ) {}
+}
+
+type Provider = { provideTextDocumentContent(uri: Uri): string };
+
 const never = (): Disposable => new Disposable();
 
 export const workspace = {
@@ -125,6 +154,10 @@ export const workspace = {
     return state.trusted;
   },
   textDocuments: [] as { uri: Uri; isDirty: boolean }[],
+  registerTextDocumentContentProvider: (_scheme: string, provider: Provider): Disposable => {
+    state.provider = provider;
+    return new Disposable();
+  },
   findFiles: async (): Promise<Uri[]> =>
     walk(state.root)
       .filter((f) => f.endsWith('opmap.config.json'))
@@ -208,20 +241,69 @@ export const window = {
     return panel;
   },
   activeTextEditor: undefined as { document: { uri: Uri } } | undefined,
+  tabGroups: {
+    get all() {
+      return [{ tabs: state.tabs }];
+    },
+    close: async (tab: { input: unknown }): Promise<void> => {
+      state.tabs.splice(state.tabs.indexOf(tab as never), 1);
+    },
+  },
+  showInformationMessage: async (message: string): Promise<undefined> => {
+    state.info.push(message);
+    return undefined;
+  },
+  showErrorMessage: async (message: string): Promise<undefined> => {
+    state.errors.push(message);
+    return undefined;
+  },
+  showInputBox: async (options: InputOptions): Promise<string | undefined> => {
+    const answer = state.answers.shift();
+    if (!answer) throw new Error(`no answer for the input: ${options.prompt}`);
+    return answer.input?.(options);
+  },
   showWarningMessage: async (message: string): Promise<undefined> => {
     state.warnings.push(message);
     return undefined;
   },
-  showQuickPick: async (): Promise<unknown> => undefined,
+  showQuickPick: async (items: unknown[], options: PickOptions): Promise<unknown> => {
+    const answer = state.answers.shift();
+    if (!answer) throw new Error(`no answer for the list: ${options.title ?? options.placeHolder}`);
+    return answer.pick?.(items, options);
+  },
 };
+
+export interface PickOptions {
+  title?: string;
+  placeHolder?: string;
+}
+export interface InputOptions {
+  prompt?: string;
+  value?: string;
+  validateInput?: (v: string) => string | undefined;
+}
+/** The user's next answer, to a list or to a text box. */
+export interface Answer {
+  pick?: (items: any[], options: PickOptions) => unknown; // eslint-disable-line @typescript-eslint/no-explicit-any
+  input?: (options: InputOptions) => string | undefined;
+}
 
 export const commands = {
   registerCommand: (id: string, run: (...args: unknown[]) => unknown): Disposable => {
     state.commands.set(id, run);
     return new Disposable(() => state.commands.delete(id));
   },
-  executeCommand: async (command: string, key: string, value: unknown): Promise<void> => {
-    if (command === 'setContext') state.context.set(key, value);
+  executeCommand: async (command: string, ...args: unknown[]): Promise<void> => {
+    if (command === 'setContext') state.context.set(args[0] as string, args[1]);
+    if (command === 'vscode.diff') {
+      const [left, right, title] = args as [Uri, Uri, string];
+      state.tabs.push({ input: new TabInputTextDiff(left, right) });
+      state.diffs.push({
+        title,
+        before: state.provider?.provideTextDocumentContent(left) ?? '',
+        after: state.provider?.provideTextDocumentContent(right) ?? '',
+      });
+    }
   },
 };
 
