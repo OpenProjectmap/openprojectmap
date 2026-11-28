@@ -133,7 +133,7 @@ A project that cannot be built still gets a card, and the card says why. The log
   [cosign](https://docs.sigstore.dev/cosign/system_config/installation/)):
 
   ```
-  cosign verify ghcr.io/openprojectmap/openprojectmap:0.5 \
+  cosign verify ghcr.io/openprojectmap/openprojectmap:0.6 \
     --certificate-identity-regexp '^https://github.com/OpenProjectmap/openprojectmap/\.github/workflows/docker\.yml@refs/tags/v' \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com
   ```

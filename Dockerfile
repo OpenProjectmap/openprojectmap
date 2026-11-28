@@ -3,7 +3,9 @@
 #   docker build -t openprojectmap .
 #   docker run -p 4173:4173 -v ./opmap.hub.json:/config/opmap.hub.json:ro -v opmap-data:/data openprojectmap
 
-FROM node:22-alpine AS build
+# This stage runs on the builder's own platform: it makes plain JavaScript, the same for every
+# architecture, and pnpm can crash under arm64 emulation (it did while releasing 0.6.0).
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /src
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 CI=true
 RUN corepack enable

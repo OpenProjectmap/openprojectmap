@@ -34,7 +34,7 @@ name: OpenProjectMap
 description: Build the project map from your roadmap docs
 branding: { icon: map, color: blue }
 inputs:
-  version:   { description: openprojectmap npm version, default: '0.5' }
+  version:   { description: openprojectmap npm version, default: '0.6' }
   config:    { description: path to opmap.config.json, default: '' }
   strict:    { description: fail on warnings, default: 'false' }
   out:       { description: output directory, default: '.opmap' }
@@ -107,8 +107,8 @@ jobs:
     steps:
       - uses: actions/checkout@<sha>
         with: { fetch-depth: 0 }
-      - run: npx --yes openprojectmap@0.5 check --format github
-      - run: npx --yes openprojectmap@0.5 diff "origin/$GITHUB_BASE_REF" HEAD --format markdown > opmap-diff.md
+      - run: npx --yes openprojectmap@0.6 check --format github
+      - run: npx --yes openprojectmap@0.6 diff "origin/$GITHUB_BASE_REF" HEAD --format markdown > opmap-diff.md
       # optional: post opmap-diff.md as a sticky comment with a pinned comment action
 ```
 
@@ -186,7 +186,7 @@ signature on the digest. It is a separate workflow so an image problem never hol
 ```yaml
 services:
   opmap:
-    image: ghcr.io/openprojectmap/openprojectmap:0.5
+    image: ghcr.io/openprojectmap/openprojectmap:0.6
     restart: unless-stopped
     volumes:
       - ./opmap.hub.json:/config/opmap.hub.json:ro
