@@ -3,9 +3,8 @@
 **Turn your project's markdown docs into a living project map: one HTML file that shows where you
 are, what's next, and what needs your decision.**
 
-> Status: alpha (v0.2.0). The parser, `init`, `check`, `build` and `doctor` work, and the map has six
-> views. Not on npm yet: the first publish is planned for November 2026. See
-> [docs/project/ROADMAP.md](docs/project/ROADMAP.md) for what is next.
+> Status: alpha. It is on npm as [`openprojectmap`](https://www.npmjs.com/package/openprojectmap).
+> See [docs/project/ROADMAP.md](docs/project/ROADMAP.md) for what is next.
 
 OpenProjectMap is for founders, solo builders and "vibe coders" who ship with AI agents and lose
 track of the plan. You keep three plain markdown files in your repo:
@@ -53,12 +52,26 @@ npx openprojectmap build --open     # builds .opmap/index.html and opens it
 npx openprojectmap doctor           # checks your setup and says how to fix what is wrong
 ```
 
-`serve` (a live preview while you edit) and commands that edit the docs for you come in v0.4.
+## More it can do
+
+- **Live preview and safe edits:** `serve` reloads the map as you write; `set-status`, `log`, `now`,
+  `decide` and `add` change the docs without breaking the format.
+- **Many projects, one page:** `hub` and the Docker image put every project's map behind one address
+  ([self-hosting](docs/guide/self-hosting.md)). A [GitHub Action](action/README.md) checks the docs on
+  pull requests, and there are [recipes for other hosts](docs/guide/other-hosts.md).
+- **More than code:** [tracks](docs/guide/tracks.md) add a business or marketing plan with its own
+  tab and timeline lane.
+- **Agents through tools:** the [MCP server](docs/guide/mcp.md) lets an agent read and update the plan
+  without editing markdown by hand, and `propose` says where a new idea fits.
+- **Start from what you have:** [import](docs/guide/import.md) GitHub issues or a CSV file into a draft.
+- **Your language:** set `locale`, right-to-left included; [translations](docs/guide/translating.md)
+  are welcome.
 
 ## Principles
 
-- One output file, zero runtime dependencies, no telemetry, no network access (except reading your
-  local git history).
+- One output file and no telemetry. The `openprojectmap` package has zero runtime dependencies
+  (the separate MCP server uses the official MCP SDK). It goes on the network only when you ask:
+  `--fetch`, a hub that pulls from git repositories, or `import github` through the `gh` command.
 - Text from your docs is never treated as HTML, so a map built from a pull request can't run scripts.
 - The format is small and documented: [docs/spec/02-doc-format.md](docs/spec/02-doc-format.md).
 

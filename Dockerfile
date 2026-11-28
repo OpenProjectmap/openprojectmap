@@ -28,4 +28,4 @@ EXPOSE 4173
 HEALTHCHECK --interval=30s --timeout=3s --start-period=120s --retries=3 \
   CMD wget -qO- http://127.0.0.1:4173/healthz || exit 1
 ENTRYPOINT ["/sbin/tini", "--", "opmap"]
-CMD ["serve", "--hub", "/config/opmap.hub.json", "--host", "0.0.0.0", "--pull-interval", "300"]
+CMD ["serve", "--hub", "/config/opmap.hub.json", "--host", "0.0.0.0", "--pull-interval", "120"]

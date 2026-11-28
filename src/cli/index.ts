@@ -118,7 +118,7 @@ Options:
       --port <n>         serve: port (default 4173; 0 picks a free one)
       --host <h>         serve: address (default 127.0.0.1)
       --hub <file>       serve: serve a hub (many projects) instead of one map
-      --pull-interval <s> serve --hub: seconds between rebuilds and git fetches (default 300; 0 builds once)
+      --pull-interval <s> serve --hub: seconds between rebuilds and git fetches (default 120; 0 builds once)
       --yes              init: accept the defaults, ask nothing
       --name <s>         init: project name
       --goal <s>         init: one sentence about the project
@@ -501,7 +501,7 @@ async function runServe(values: Values, rest: string[], io: Io): Promise<number>
     );
   }
   if (values.hub !== undefined) {
-    const interval = values['pull-interval'] === undefined ? 300 : Number(values['pull-interval']);
+    const interval = values['pull-interval'] === undefined ? 120 : Number(values['pull-interval']);
     if (!Number.isInteger(interval) || interval < 0)
       throw new UsageError('--pull-interval must be a whole number of seconds (0 builds once)');
     let hubServing;
