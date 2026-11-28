@@ -8,10 +8,6 @@ add a format problem**, so an agent cannot leave your files in a broken state.
 
 ## Add it to your agent
 
-The command below fetches the package from npm. If `npm view @openprojectmap/mcp` finds nothing,
-it has not been published yet: clone this repository, run `pnpm install && pnpm build`, and use
-`node <clone>/packages/mcp/dist/bin.js` in place of `npx -y @openprojectmap/mcp`.
-
 Claude Code:
 
 ```bash
