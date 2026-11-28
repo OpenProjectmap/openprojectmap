@@ -167,7 +167,7 @@ ENV NODE_ENV=production OPMAP_REPOS_DIR=/data/repos
 EXPOSE 4173
 HEALTHCHECK --interval=30s --timeout=3s --start-period=120s CMD wget -qO- http://127.0.0.1:4173/healthz || exit 1
 ENTRYPOINT ["/sbin/tini", "--", "opmap"]
-CMD ["serve", "--hub", "/config/opmap.hub.json", "--host", "0.0.0.0", "--pull-interval", "300"]
+CMD ["serve", "--hub", "/config/opmap.hub.json", "--host", "0.0.0.0", "--pull-interval", "120"]
 ```
 
 `opmap serve --hub <file>` builds the hub once before it listens (so the first start waits for the first
@@ -251,14 +251,22 @@ parser and editor). The server's working directory is the repo root (or `--cwd`)
 | Tool | Input | Returns | Writes |
 | --- | --- | --- | --- |
 | `now` | — | Now block + current version summary + needs-your-call | no |
-| `list` | `{ version?, status?: Status[], q?, limit≤200 }` | deliverables (compact) | no |
-| `get` | `{ id }` | a deliverable, version or decision with source line | no |
+| `list` | `{ version?, status?: Status[], q?, limit≤200 }` | deliverables (compact) of the roadmap and every track | no |
+| `get` | `{ id }` | a deliverable, version or track block, decision or risk, with its source line | no |
 | `check` | — | diagnostics | no |
+| `propose` | `{ idea }` | candidate versions with next free IDs, related rows, decisions and Parked items, notes on conflicts (spec 04 §2.3) | no |
+| `check_proposal` | `{ row }` (a table row, or a draft file path) | errors and warnings for the drafted row(s) | no |
+| `save_proposal` | `{ slug, title, idea, rows?, version?, notes? }` | the path of `proposals/<slug>.md`; never edits the roadmap, never overwrites | yes (that one file) |
 | `set_status` | `{ id, status, date?, ref?, note? }` | unified diff + new diagnostics | yes |
 | `log` | `{ version, text, date? }` | diff | yes |
 | `decide` | `{ id, outcome, defaulted? }` | diff | yes |
 | `update_now` | `{ current?, next?, why?, facts? }` | diff | yes |
 
+- Ids are plain words (`[A-Za-z0-9][A-Za-z0-9._-]{0,63}`); text inputs are one line and length-capped.
+  `set_status` finds a deliverable in the roadmap or in any track; `log` takes a roadmap version or
+  a track block id.
+- Every tool carries the MCP `readOnlyHint` annotation (true for `now`, `list`, `get`, `check`),
+  and the server runs over stdio only: it opens no port and makes no network request.
 - `--read-only` disables every write tool. Every write goes through the editor (spec 04 §5) and is
   re-validated, so an agent cannot leave the file in a broken format.
 - Text returned to the agent is data; the tool descriptions say so, to limit prompt injection from

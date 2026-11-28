@@ -89,13 +89,25 @@ describe('sources', () => {
 describe('public API', () => {
   it('exports the documented functions', () => {
     expect(Object.keys(api).sort()).toEqual([
+      'EditError',
       'OpmapError',
       'VERSION',
       'buildData',
       'buildProject',
+      'checkProposal',
       'loadConfig',
+      'opDecide',
+      'opLog',
+      'opSetStatus',
+      'opUpdateNow',
       'parseProject',
+      'proposalFor',
+      'queryCheck',
+      'queryGet',
+      'queryList',
+      'queryNow',
       'renderMap',
+      'saveProposal',
     ]);
   });
 });

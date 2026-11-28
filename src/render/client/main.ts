@@ -2,8 +2,9 @@
 import type { ProjectData } from '../../core/types.js';
 import { stateChip } from './components.js';
 import { append, h } from './h.js';
-import { formatHash, parseHash, VIEWS } from './router.js';
-import type { State, View } from './router.js';
+import { formatDay, setLocale, t, tParts } from './i18n/index.js';
+import { formatHash, parseHash, tabsOf } from './router.js';
+import type { State, Tab } from './router.js';
 import { loadMode, nextMode, saveMode } from './theme.js';
 import { renderDecisions } from './views/decisions.js';
 import { renderHistory } from './views/history.js';
@@ -12,15 +13,6 @@ import { renderTimeline } from './views/timeline.js';
 import { renderOverview } from './views/overview.js';
 import { renderVersions } from './views/versions.js';
 import { parsePicked, readFiles } from './open-docs.js';
-
-const LABELS: Record<View, string> = {
-  overview: 'Overview',
-  versions: 'Versions',
-  timeline: 'Timeline',
-  decisions: 'Decisions',
-  history: 'History',
-  parked: 'Parked',
-};
 
 export function readData(doc: Document): ProjectData {
   const el = doc.getElementById('opmap-data');
@@ -32,6 +24,10 @@ function renderView(data: ProjectData, state: State, onChange: (s: State) => voi
   switch (state.view) {
     case 'versions':
       return renderVersions(data, state, onChange);
+    case 'track': {
+      const track = data.tracks.find((t) => t.id === state.trackId);
+      return track ? renderVersions(data, state, onChange, track) : renderOverview(data);
+    }
     case 'decisions':
       return renderDecisions(data);
     case 'timeline':
@@ -62,6 +58,8 @@ export function connectLive(doc: Document, reload?: () => void): () => void {
 
 /** Render the page from the embedded data. Returns a function that undoes it. */
 export function boot(doc: Document = document): () => void {
+  // The renderer sets the page language from the config's `locale` (spec 05 §8).
+  setLocale(doc.documentElement.getAttribute('lang') ?? 'en');
   return mount(doc, readData(doc));
 }
 
@@ -86,16 +84,16 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
         mode = nextMode(mode);
         root.dataset['theme'] = mode;
         saveMode(mode);
-        themeButton.textContent = `Theme: ${mode}`;
+        themeButton.textContent = t('page.theme', { mode });
       },
     },
-    `Theme: ${mode}`,
+    t('page.theme', { mode }),
   );
 
   const current = data.versions.find((v) => v.id === data.derived.currentVersionId);
   // Built as one project of a hub (spec 05 §1): a way back to the index page next to it.
   const back = doc.querySelector('meta[name="opmap-hub"]')
-    ? h('a', { class: 'back', href: '../index.html' }, '← All projects')
+    ? h('a', { class: 'back', href: '../index.html' }, t('page.back'))
     : null;
   const header = h(
     'header',
@@ -106,7 +104,13 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
       'p',
       { class: 'meta' },
       current ? [h('span', null, current.id, ' '), stateChip(current.state)] : null,
-      data.now?.updated ? h('span', { class: 'muted' }, ` Updated ${data.now.updated}`) : null,
+      data.now?.updated
+        ? h(
+            'span',
+            { class: 'muted' },
+            ` ${t('page.updated', { date: formatDay(data.now.updated) })}`,
+          )
+        : null,
     ),
     themeButton,
   );
@@ -117,21 +121,28 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
     ? h(
         'div',
         { class: 'banner', role: 'status' },
-        h('strong', null, 'This map may be out of date. '),
-        `${stale.reason ?? 'The Now block has not been updated'}. Update the Now block and its Updated date (`,
-        h('code', null, 'opmap now'),
-        ').',
+        h('strong', null, t('banner.stale')),
+        tParts('banner.update', {
+          reason: stale.reason ?? t('banner.staleDefault'),
+          command: h('code', null, 'opmap now'),
+        }),
       )
     : null;
 
-  const tabs = h('div', { role: 'tablist', 'aria-label': 'Views', class: 'tabs' });
+  const tabs = h('div', { role: 'tablist', 'aria-label': t('nav.views'), class: 'tabs' });
   // <main> is the landmark; the tab panel inside it is what the tabs control.
   const panel = h('div', { id: 'panel', role: 'tabpanel', tabindex: '-1' });
   const main = h('main', { id: 'main' }, panel);
-  const nav = h('nav', { 'aria-label': 'Project map' }, tabs);
+  const nav = h('nav', { 'aria-label': t('nav.project') }, tabs);
   const note = h('p', { class: 'muted', role: 'status', id: 'open-note' });
   if (opened) {
-    note.textContent = `Showing ${opened.used.join(', ')}${opened.ignored.length > 0 ? ` (left out: ${opened.ignored.join(', ')})` : ''}. These files stay in your browser and are not saved; reload the page to go back.`;
+    note.textContent = t('page.showing', {
+      used: opened.used.join(', '),
+      ignored:
+        opened.ignored.length > 0
+          ? t('page.showing.ignored', { names: opened.ignored.join(', ') })
+          : '',
+    });
   }
   const win = doc.defaultView;
   // The mount that replaced this one when files were opened (so one undo stops everything).
@@ -141,7 +152,7 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
     const { picked, tooBig } = await readFiles(list);
     const result = parsePicked(picked, new Date().toISOString());
     if (!result.ok) {
-      note.textContent = `${result.error}${tooBig.length > 0 ? ` (too big to open: ${tooBig.join(', ')})` : ''}`;
+      note.textContent = `${result.error}${tooBig.length > 0 ? t('page.tooBig', { names: tooBig.join(', ') }) : ''}`;
       return;
     }
     stopSelf();
@@ -153,7 +164,7 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
     id: 'open-docs-input',
     accept: '.md,.markdown,.txt,text/markdown,text/plain',
     multiple: true,
-    'aria-label': 'Open markdown files',
+    'aria-label': t('page.openDocsLabel'),
     class: 'visually-hidden',
     tabindex: '-1',
     onChange: (e: Event) => {
@@ -167,17 +178,16 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
     h(
       'p',
       null,
-      `Generated ${data.generatedAt.slice(0, 10)} by openprojectmap ${data.tool.version}. `,
+      t('page.generated', {
+        date: formatDay(data.generatedAt.slice(0, 10)),
+        version: data.tool.version,
+      }),
       h(
         'button',
         { type: 'button', class: 'link', onClick: () => (picker as HTMLInputElement).click() },
-        'Open docs…',
+        t('page.openDocs'),
       ),
-      h(
-        'span',
-        { class: 'muted' },
-        ' or drop ROADMAP.md, DECISIONS.md and CHANGELOG.md on this page. Nothing is uploaded.',
-      ),
+      h('span', { class: 'muted' }, t('page.openDocsHint')),
     ),
     picker,
     note,
@@ -190,38 +200,52 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
     void openFiles(files);
   };
 
-  const paint = (): void => {
+  const allTabs = tabsOf(data.tracks ?? []);
+  // A hash naming a track this page does not have shows the Overview.
+  const currentState = (): State => {
     const state = parseHash(doc.defaultView?.location.hash ?? '');
+    if (state.view === 'track' && !(data.tracks ?? []).some((t) => t.id === state.trackId))
+      return { ...state, view: 'overview', trackId: null, versionId: null };
+    return state;
+  };
+  const tabIdOf = (state: State): string =>
+    state.view === 'track' ? `tab-track-${state.trackId ?? ''}` : `tab-${state.view}`;
+  const goTo = (tab: Tab): void => {
+    if (doc.defaultView)
+      doc.defaultView.location.hash = formatHash({
+        view: tab.view,
+        trackId: tab.trackId,
+        versionId: null,
+        status: [],
+        q: '',
+        zoom: 'month',
+      });
+  };
+
+  const paint = (): void => {
+    const state = currentState();
     const hadFocus = tabs.contains(doc.activeElement);
     tabs.replaceChildren();
-    for (const v of VIEWS) {
+    const selected = tabIdOf(state);
+    for (const tab of allTabs) {
       tabs.appendChild(
         h(
           'button',
           {
             type: 'button',
             role: 'tab',
-            id: `tab-${v}`,
-            'aria-selected': String(v === state.view),
+            id: tab.id,
+            'aria-selected': String(tab.id === selected),
             'aria-controls': 'panel',
-            tabindex: v === state.view ? '0' : '-1',
-            onClick: () => {
-              if (doc.defaultView)
-                doc.defaultView.location.hash = formatHash({
-                  view: v,
-                  versionId: null,
-                  status: [],
-                  q: '',
-                  zoom: 'month',
-                });
-            },
+            tabindex: tab.id === selected ? '0' : '-1',
+            onClick: () => goTo(tab),
           },
-          LABELS[v],
+          tab.label,
         ),
       );
     }
-    if (hadFocus) doc.getElementById(`tab-${state.view}`)?.focus();
-    panel.setAttribute('aria-labelledby', `tab-${state.view}`);
+    if (hadFocus) doc.getElementById(selected)?.focus();
+    panel.setAttribute('aria-labelledby', selected);
     panel.replaceChildren(
       renderView(data, state, (s) => {
         doc.defaultView?.history.replaceState(null, '', formatHash(s));
@@ -231,7 +255,7 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
 
   tabs.addEventListener('keydown', (e) => {
     const ev = e as KeyboardEvent;
-    const index = VIEWS.indexOf(parseHash(doc.defaultView?.location.hash ?? '').view);
+    const index = allTabs.findIndex((t) => t.id === tabIdOf(currentState()));
     const move =
       ev.key === 'ArrowRight'
         ? index + 1
@@ -240,28 +264,28 @@ function mount(doc: Document, data: ProjectData, opened: Opened | null = null): 
           : ev.key === 'Home'
             ? 0
             : ev.key === 'End'
-              ? VIEWS.length - 1
+              ? allTabs.length - 1
               : null;
     if (move === null) return;
     ev.preventDefault();
-    const view = VIEWS[(move + VIEWS.length) % VIEWS.length] ?? 'overview';
-    if (doc.defaultView)
-      doc.defaultView.location.hash = formatHash({
-        view,
-        versionId: null,
-        status: [],
-        q: '',
-        zoom: 'month',
-      });
+    const tab = allTabs[(move + allTabs.length) % allTabs.length];
+    if (tab) goTo(tab);
   });
 
   // Printing shows every view in sequence (spec 05 §5). The extra copy exists only while printing.
   const beforePrint = (): void => {
     if (doc.getElementById('print-all')) return;
     const all = h('div', { id: 'print-all', 'aria-hidden': 'true' });
-    for (const v of VIEWS) {
-      const state: State = { view: v, versionId: null, status: [], q: '', zoom: 'month' };
-      all.appendChild(h('h2', { class: 'print-title' }, LABELS[v]));
+    for (const tab of allTabs) {
+      const state: State = {
+        view: tab.view,
+        trackId: tab.trackId,
+        versionId: null,
+        status: [],
+        q: '',
+        zoom: 'month',
+      };
+      all.appendChild(h('h2', { class: 'print-title' }, tab.label));
       all.appendChild(renderView(data, state, () => undefined));
     }
     main.appendChild(all);

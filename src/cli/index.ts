@@ -11,6 +11,8 @@ import { buildData, renderMap, resolveNow, VERSION } from '../node/build.js';
 import { formatDiff } from '../core/diff.js';
 import type { DiffFormat } from '../core/diff.js';
 import { diffRefs } from '../node/diff.js';
+import { importCsv, importGithub } from '../node/import.js';
+import { checkProposal, proposalFor } from '../node/propose.js';
 import { buildHub } from '../node/hub.js';
 import { doctorExit, runDoctor } from '../node/doctor.js';
 import { startServe } from '../node/serve.js';
@@ -90,6 +92,8 @@ Commands:
   serve   Preview the map in a browser and reload it when the docs change
   export  Print the project data as JSON (--pretty)
   hub <hub.json>            Build many projects into one folder with an index page (--out, --no-fetch, --cache-dir)
+  propose "<idea>"          Where an idea fits in the roadmap; --check <row|file> validates a drafted row
+  import github|csv <file>  Write a draft roadmap (ROADMAP.import.md) from GitHub issues or a CSV file
   diff <base> [<head>]      Show what changed in the roadmap between two git refs (default head: the files now)
   doctor  Check the setup and say how to fix each problem
   build   Write the map (index.html) to the output folder
@@ -108,11 +112,13 @@ Options:
       --out <dir>        build: output folder (default from config)
       --json             build: also write data.json
       --open             build: open the map when done
-      --dry-run          editing commands: print the diff, change nothing
+      --dry-run          editing commands and import: show the result, change nothing
+      --repo <o/r>       import github: the repository (default: from the git remote)
+      --milestones       import github: milestones only, no issues
       --port <n>         serve: port (default 4173; 0 picks a free one)
       --host <h>         serve: address (default 127.0.0.1)
       --hub <file>       serve: serve a hub (many projects) instead of one map
-      --pull-interval <s> serve --hub: seconds between rebuilds and git fetches (default 300; 0 builds once)
+      --pull-interval <s> serve --hub: seconds between rebuilds and git fetches (default 120; 0 builds once)
       --yes              init: accept the defaults, ask nothing
       --name <s>         init: project name
       --goal <s>         init: one sentence about the project
@@ -120,7 +126,7 @@ Options:
       --version-title <s> init: title of the first version
       --window <w>       init: first version window, e.g. 2026-12-01 → 2026-12-14
       --dir <docs dir>   init: docs folder (default docs/project)
-      --force            init: overwrite existing files (never the changelog)
+      --force            init, import: overwrite existing files (never the changelog)
       --example          init: write the fictional Tidepool project to explore, ask nothing
       --agents <list>    init: install agent files: claude, cursor, codex, all or none
   -q, --quiet            Errors only
@@ -141,6 +147,9 @@ const OPTIONS = {
   'max-warnings': { type: 'string' },
   'no-git': { type: 'boolean' },
   fetch: { type: 'boolean' },
+  repo: { type: 'string' },
+  milestones: { type: 'boolean' },
+  check: { type: 'string' },
   'no-fetch': { type: 'boolean' },
   'cache-dir': { type: 'string' },
   hub: { type: 'string' },
@@ -379,6 +388,8 @@ function run(argv: readonly string[], io: Io): number {
   if (command === 'doctor') return doctor(values, io);
   if (command === 'export') return exportData(values, rest, io);
   if (command === 'diff') return runDiff(values, rest, io);
+  if (command === 'import') return runImport(values, rest, io);
+  if (command === 'propose') return runPropose(values, rest, io);
   if (AUTHORING.has(command)) return runAuthoring(command, rest, values, io);
   if (command === 'init') throw new UsageError('init asks questions, so it runs through mainAsync');
   if (command === 'serve')
@@ -431,7 +442,7 @@ function run(argv: readonly string[], io: Io): number {
   const outDir = values.out === undefined ? config.output.dir : resolve(cwd, values.out);
   const outFile = join(outDir, 'index.html');
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(outFile, renderMap(data, config.theme).html);
+  writeFileSync(outFile, renderMap(data, config.theme, { locale: config.locale }).html);
   if (values.json || config.output.json)
     writeFileSync(join(outDir, 'data.json'), `${JSON.stringify(data, null, 2)}\n`);
   if (!quiet && format === 'text') {
@@ -490,7 +501,7 @@ async function runServe(values: Values, rest: string[], io: Io): Promise<number>
     );
   }
   if (values.hub !== undefined) {
-    const interval = values['pull-interval'] === undefined ? 300 : Number(values['pull-interval']);
+    const interval = values['pull-interval'] === undefined ? 120 : Number(values['pull-interval']);
     if (!Number.isInteger(interval) || interval < 0)
       throw new UsageError('--pull-interval must be a whole number of seconds (0 builds once)');
     let hubServing;
@@ -571,6 +582,108 @@ async function runHub(values: Values, rest: string[], io: Io): Promise<number> {
     `hub built: ${built} of ${result.cards.length} projects${result.failed > 0 ? `, ${result.failed} failed` : ''} → ${shown}/index.html\n`,
   );
   return result.failed > 0 ? 1 : 0;
+}
+
+function runPropose(values: Values, rest: string[], io: Io): number {
+  const cwd = values.cwd === undefined ? io.cwd : resolve(io.cwd, values.cwd);
+  const ctx = {
+    cwd,
+    configPath: values.config === undefined ? undefined : resolve(cwd, values.config),
+    env: io.env,
+    now: values.now ?? io.env['OPMAP_NOW'],
+  };
+  const json = values.format === 'json';
+  if (values.check !== undefined) {
+    if (rest.length > 0) throw new UsageError(`unexpected argument "${rest[0]}"`);
+    const result = checkProposal(ctx, values.check);
+    if (json) io.stdout(`${JSON.stringify(result, null, 2)}\n`);
+    else {
+      for (const c of result.checks) {
+        io.stdout(`${c.row ? c.row.id : '(not a row)'}: ${c.ok ? 'ok' : 'NOT OK'}\n`);
+        for (const f of c.findings)
+          io.stdout(`  ${f.level === 'error' ? 'error' : 'warning'}: ${f.message}\n`);
+      }
+      io.stdout(
+        result.ok ? 'The row fits.\n' : 'The row does not fit yet: fix the errors above.\n',
+      );
+    }
+    return result.ok ? 0 : 1;
+  }
+  const [idea, ...extra] = rest;
+  if (idea === undefined)
+    throw new UsageError('propose needs the idea in quotes, or --check <row>');
+  if (extra.length > 0)
+    throw new UsageError(`unexpected argument "${extra[0]}"; put the idea in quotes`);
+  const p = proposalFor(ctx, idea);
+  if (json) {
+    io.stdout(`${JSON.stringify(p, null, 2)}\n`);
+    return 0;
+  }
+  io.stdout(`Idea: ${p.idea}\n\nWhere it could go:\n`);
+  p.candidates.forEach((c, i) => {
+    io.stdout(
+      `  ${i + 1}. ${c.version} ${c.title} (${c.state}${c.window ? `, ${c.window}` : ''}${c.track ? `, track ${c.track}` : ''})` +
+        `${c.score > 0 ? `, matches: ${[...c.matchedWords, ...c.matchedDeliverables].join(', ')}` : ''}` +
+        `${c.nextFreeId ? `; next free ID ${c.nextFreeId}` : ''}\n`,
+    );
+  });
+  const rel = p.related;
+  if (rel.deliverables.length > 0) {
+    io.stdout('\nRelated deliverables:\n');
+    for (const d of rel.deliverables) io.stdout(`  ${d.id} [${d.status}] ${d.title}\n`);
+  }
+  if (rel.decisions.length > 0) {
+    io.stdout('\nRelated decisions:\n');
+    for (const d of rel.decisions) io.stdout(`  ${d.id} [${d.status}] ${d.question}\n`);
+  }
+  if (rel.parked.length > 0) {
+    io.stdout('\nParked:\n');
+    for (const d of rel.parked)
+      io.stdout(`  ${d.item}${d.likelyDuplicate ? ' (looks like the same idea)' : ''}\n`);
+  }
+  if (p.notes.length > 0) {
+    io.stdout('\nNotes:\n');
+    for (const n of p.notes) io.stdout(`  - ${n}\n`);
+  }
+  io.stdout(
+    '\nThis only reads the roadmap. Draft the row, then check it with: opmap propose --check "<row>"\n',
+  );
+  return 0;
+}
+
+function runImport(values: Values, rest: string[], io: Io): number {
+  const [source, file, ...extra] = rest;
+  if (source !== 'github' && source !== 'csv')
+    throw new UsageError(
+      'import needs a source: "opmap import github" or "opmap import csv <file>"',
+    );
+  if (extra.length > 0) throw new UsageError(`unexpected argument "${extra[0]}"`);
+  if (source === 'github' && file !== undefined)
+    throw new UsageError(`unexpected argument "${file}"`);
+  if (source === 'csv' && file === undefined) throw new UsageError('import csv needs a file');
+  const cwd = values.cwd === undefined ? io.cwd : resolve(io.cwd, values.cwd);
+  const base = {
+    cwd,
+    configPath: values.config === undefined ? undefined : resolve(cwd, values.config),
+    env: io.env,
+    now: values.now ?? io.env['OPMAP_NOW'],
+    force: values.force === true,
+    dryRun: values['dry-run'] === true,
+  };
+  const result =
+    source === 'github'
+      ? importGithub({ ...base, repo: values.repo, milestonesOnly: values.milestones === true })
+      : importCsv({ ...base, file: resolve(cwd, file ?? '') });
+  if (values['dry-run'] === true) {
+    io.stdout(result.text);
+    io.stdout(`(dry run: ${result.path} was not written)\n`);
+    return 0;
+  }
+  io.stdout(
+    `wrote ${result.path}: ${result.versions} version${result.versions === 1 ? '' : 's'}, ${result.deliverables} deliverable${result.deliverables === 1 ? '' : 's'}, ${result.parked} parked\n` +
+      'It is a draft: review it, copy what you want into your roadmap, then delete it. Nothing else was changed.\n',
+  );
+  return 0;
 }
 
 function runDiff(values: Values, rest: string[], io: Io): number {

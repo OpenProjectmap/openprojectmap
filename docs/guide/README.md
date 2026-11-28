@@ -46,6 +46,17 @@ When you have several projects and want one private page for all of them, read
 To publish on GitLab, Netlify, Cloudflare Pages or Vercel, see
 [Other places to publish your map](other-hosts.md).
 
+To plan more than code (a business or marketing track next to the product), read
+[Plan more than code with tracks](tracks.md).
+
+To let an AI agent read and update the plan through tools, see
+[Let your AI agent update the plan](mcp.md).
+Already have issues in GitHub or a spreadsheet? See
+[Start from the issues you already have](import.md).
+
+To show the map in another language, or to add a translation, see
+[Translate the map into your language](translating.md).
+
 Reviewing this handbook for us? Use the [review sheet](review-checklist.md).
 
 ## The 30-second version

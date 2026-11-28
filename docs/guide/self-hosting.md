@@ -49,8 +49,9 @@ Edit `opmap.hub.json`. Each project is one line:
   one use the `git@` form (next step).
 - `branch` is the branch that holds your current roadmap, usually `main`.
 
-The page rebuilds itself every five minutes (it fetches each repository first), so a roadmap you
-push shows up on the page within about five minutes.
+The page rebuilds itself every two minutes (it fetches each repository first), so a roadmap you
+push shows up on the page within a few minutes. To change how often, set `--pull-interval` (in
+seconds) in the container's command.
 
 ## 3. Let the server read your private repositories
 
@@ -127,8 +128,15 @@ A project that cannot be built still gets a card, and the card says why. The log
   compose file uses `expose`, not `ports`, for exactly this reason.
 - **To update**, change the version number after the image name in `docker-compose.yml`, then
   `docker compose pull && docker compose up -d`.
-- **The image is signed.** Each release is signed with cosign and carries build provenance, so you can
-  check that it was built from this repository.
+- **The image is signed.** Each release is signed with cosign and carries build provenance and an SBOM.
+  To check that an image was built from this repository's release workflow (needs
+  [cosign](https://docs.sigstore.dev/cosign/system_config/installation/)):
+
+  ```
+  cosign verify ghcr.io/openprojectmap/openprojectmap:0.5 \
+    --certificate-identity-regexp '^https://github.com/OpenProjectmap/openprojectmap/\.github/workflows/docker\.yml@refs/tags/v' \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com
+  ```
 - **Projects on the same server** (not in git) can be listed with `"path": "/projects/mine"` if you mount
   the folder into the container. If git refuses the folder ("dubious ownership"), the map still builds but
   shows no git activity. Cloning with `repo` avoids this.
