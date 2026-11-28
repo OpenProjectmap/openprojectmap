@@ -6,6 +6,12 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A VS Code extension (not yet in the stores): `opmap check` results in the Problems panel, on
+  their file and line, with how to fix them. It starts for any folder with an `opmap.config.json`,
+  makes no network request, and does not run git in an untrusted workspace.
+
 ## [0.6.1] - 2026-11-28
 
 ### Changed

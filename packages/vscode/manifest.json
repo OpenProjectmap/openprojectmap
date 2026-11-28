@@ -1,0 +1,31 @@
+{
+  "name": "openprojectmap",
+  "publisher": "openprojectmap",
+  "displayName": "OpenProjectMap",
+  "description": "See your project map, fix format problems and update your roadmap without leaving the editor.",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OpenProjectmap/openprojectmap.git",
+    "directory": "packages/vscode"
+  },
+  "homepage": "https://github.com/OpenProjectmap/openprojectmap#readme",
+  "bugs": { "url": "https://github.com/OpenProjectmap/openprojectmap/issues" },
+  "categories": ["Visualization", "Other"],
+  "keywords": ["roadmap", "project management", "markdown", "changelog", "mcp"],
+  "engines": { "vscode": "^1.101.0" },
+  "main": "./dist/extension.cjs",
+  "files": ["dist", "README.md", "LICENSE"],
+  "activationEvents": ["workspaceContains:**/opmap.config.json"],
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In an untrusted workspace git is not run and the MCP server is not registered. The map, problems and edit commands work."
+    }
+  },
+  "contributes": {
+    "commands": []
+  }
+}

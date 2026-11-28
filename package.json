@@ -59,7 +59,9 @@
     "pretypecheck": "pnpm assets",
     "prelint": "pnpm assets",
     "pretest": "pnpm assets",
-    "pretest:coverage": "pnpm assets"
+    "pretest:coverage": "pnpm assets",
+    "build:vscode": "pnpm assets && node scripts/build-vscode.mjs",
+    "package:vscode": "pnpm build:vscode && cd packages/vscode/dist/extension && vsce package --no-dependencies --out ../openprojectmap.vsix"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -68,6 +70,7 @@
     "@types/jsdom": "^30.0.0",
     "@types/node": "^20.19.43",
     "@vitest/coverage-v8": "^5.1.0",
+    "@vscode/vsce": "4.1.1",
     "ajv": "^8.20.0",
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",

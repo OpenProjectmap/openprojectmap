@@ -33,6 +33,7 @@ describe('the MCP server package (0.6.0-D2)', () => {
     const docker = readFileSync('Dockerfile', 'utf8');
     expect(docker).toContain('pnpm-workspace.yaml');
     expect(docker).toContain('packages/mcp/package.json');
+    expect(docker).toContain('packages/vscode/package.json');
     const release = readFileSync('.github/workflows/release.yml', 'utf8');
     expect(release.indexOf('npm publish --provenance')).toBeLessThan(
       release.indexOf('Publish the MCP server package'),
