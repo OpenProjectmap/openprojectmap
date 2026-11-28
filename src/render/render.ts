@@ -89,6 +89,12 @@ export interface RenderOptions {
   live?: boolean;
   /** Built as one project of a hub: the page links back to `../index.html`. */
   hubChild?: boolean;
+  /**
+   * The page is shown inside another program (the VS Code panel). The host replaces the whole page
+   * to refresh it, so the page keeps the reader's view in sessionStorage; and the host takes over
+   * clicks on `#…` links, so the page follows its own.
+   */
+  embedded?: boolean;
   /** The page language, a tag such as `ar` or `pt-BR` (config `locale`, default `en`). */
   locale?: string | undefined;
 }
@@ -122,6 +128,7 @@ export function renderHtml(
     styles,
     live: options.live === true ? '<meta name="opmap-live" content="1">' : '',
     hub: options.hubChild === true ? '<meta name="opmap-hub" content="1">' : '',
+    embedded: options.embedded === true ? '<meta name="opmap-embedded" content="1">' : '',
     noscript: noscriptSummary(data),
     data: embedJson(data),
     script,
