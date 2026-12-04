@@ -8,7 +8,7 @@ the newest status line in a version goes last; windows live only on the version 
 
 ## Now
 
-**Updated:** 2026-11-28
+**Updated:** 2026-12-04
 **Current version:** v0.7.0
 **Next step:** Founder: set up the Marketplace publisher and Open VSX (D25), then ask for the v0.7.0 release. After the first publish: install from both stores on Windows, macOS and Linux, and the founder's own close-out in VS Code (D28). Also still open: the launch posts (0.3.0-D7) and the three-user test.
 **Why:** D1 to D5 of v0.7.0 are built and merged into `beta`; the exit needs the extension in both stores.
@@ -208,6 +208,7 @@ the newest status line in a version goes last; windows live only on the version 
 **Status 2026-11-16:** planned. Moved out of Parked in the editor and desktop re-plan.
 **Status 2026-11-28:** started ahead of the window, on the founder's word. D25 to D28 decided; spec 06 §7 written. D4 gains an Update Now command, which the exit needs.
 **Status 2026-11-28:** D1 to D5 are in `beta` (PRs #114 to #117), with the desktop test and the store publishing steps, off until the accounts exist (PR #118). The packaged extension passed in desktop VS Code on Linux (1.101.0 and 1.148.0), macOS and Windows. Exit rehearsal in code-server: a tidepool close-out through the commands ended with 0 errors and 0 warnings. Not met yet: nothing is in a store, and the founder has not done a close-out (D28).
+**Status 2026-12-04:** CI on `beta` was failing the production audit on a new critical advisory in `cross-spawn` (GHSA-ghv9-86vm-4v8m, Windows command injection), reached through the MCP package's SDK. Fixed by moving the lockfile to `cross-spawn` 7.1.2 (PR #121, `0bfe4c3`); `pnpm audit --prod --audit-level high` is clean again. `.data/` is now gitignored (PR #120). No deliverable changed.
 
 | ID | Deliverable | Status | Notes |
 | --- | --- | --- | --- |
