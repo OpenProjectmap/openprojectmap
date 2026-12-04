@@ -12,3 +12,6 @@ reference/
 
 # Private drafts (posts, outreach): never commit
 docs/launch/
+
+# Local data
+.data/
